@@ -1,0 +1,56 @@
+workflows:
+  ios-demo:
+    name: WERLA demo iOS (IPA non signe)
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      flutter: stable
+      xcode: latest
+    scripts:
+      - name: Creer le projet iOS
+        script: |
+          flutter create --platforms=ios --org com.werla --project-name werla_demo .
+          rm -rf test
+          flutter pub get
+          dart run flutter_launcher_icons
+          P=ios/Runner/Info.plist
+          plutil -replace CFBundleDisplayName -string "WERLA" $P
+          plutil -replace NSCameraUsageDescription -string "Photographier un recu" $P
+          plutil -replace NSPhotoLibraryUsageDescription -string "Choisir un recu" $P
+      - name: Construire et emballer IPA
+        script: |
+          flutter build ios --release --no-codesign
+          mkdir Payload
+          cp -r build/ios/iphoneos/Runner.app Payload/
+          zip -qr WERLA-demo-non-signe.ipa Payload
+    artifacts:
+      - WERLA-demo-non-signe.ipa
+  ios-appstore:
+    name: WERLA IPA signe App Store
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    integrations:
+      app_store_connect: werla_asc   # nom de votre cle API dans Codemagic
+    environment:
+      flutter: stable
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.werla.werlaDemo
+    scripts:
+      - name: Creer le projet iOS
+        script: |
+          flutter create --platforms=ios --org com.werla --project-name werla_demo .
+          rm -rf test
+          flutter pub get
+          dart run flutter_launcher_icons
+          P=ios/Runner/Info.plist
+          plutil -replace CFBundleDisplayName -string "WERLA" $P
+          plutil -replace NSCameraUsageDescription -string "Photographier un recu" $P
+          plutil -replace NSPhotoLibraryUsageDescription -string "Choisir un recu" $P
+      - name: Signer et construire IPA
+        script: |
+          xcode-project use-profiles
+          flutter build ipa --release --build-number=$PROJECT_BUILD_NUMBER --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - build/ios/ipa/*.ipa

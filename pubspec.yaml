@@ -1,0 +1,21 @@
+name: werla_demo
+description: Maquette cliquable WERLA
+publish_to: none
+version: 1.0.0+1
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+dependencies:
+  flutter:
+    sdk: flutter
+  webview_flutter: ^4.10.0
+  url_launcher: ^6.3.0
+dev_dependencies:
+  flutter_launcher_icons: ^0.14.0
+flutter:
+  assets:
+    - assets/
+flutter_launcher_icons:
+  ios: true
+  android: false
+  remove_alpha_ios: true
+  image_path: assets/werla_mark.png
